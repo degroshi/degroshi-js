@@ -3,6 +3,17 @@
 Versions follow semver; the major version follows the API's (v1). The API part of each entry comes from comparing the
 public spec with the last release (oasdiff); the SDK part lists SDK-only changes.
 
+## 1.0.0-beta.17 (2026-11-30)
+
+### API
+
+- A refund linked to the purchase it gives back names that purchase: `refund_of_id` on `GET /v1/transactions`,
+  `GET` and `PATCH /v1/transactions/{id}`, `POST /v1/transactions`, and the `transaction.created` and
+  `transaction.updated` webhooks. It is omitted when there is no link.
+- A webhook endpoint whose signing secret was reported as published somewhere says so: `secret_leak` (`at`, and the
+  `url` where it was found when the report named one) on `GET /v1/webhooks`, `POST /v1/webhooks` (in `endpoint`),
+  `GET` and `PATCH /v1/webhooks/{id}`, and the pause and resume responses.
+
 ## 1.0.0-beta.16 (2026-11-26)
 
 ### API

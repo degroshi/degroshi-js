@@ -1489,6 +1489,10 @@ export type EndpointResponse = {
      * When the replaced secret stops signing; absent without an overlap.
      */
     old_secret_until?: string | null;
+    /**
+     * `secret_leak` says the signing secret was found in public code and replaced; absent otherwise. The secret shown since is the new one: the receiver needs it.
+     */
+    secret_leak?: SecretLeak | null;
     space_ids?: Array<string> | null;
     state: 'active' | 'paused' | 'disabled';
     updated_at: string;
@@ -2511,6 +2515,14 @@ export type SandboxResponseEnvelope = {
     success: boolean;
 };
 
+export type SecretLeak = {
+    at: string;
+    /**
+     * URL is the public page where it was found; null when the report named none.
+     */
+    url?: string | null;
+};
+
 export type SecretResponse = {
     /**
      * When the replaced secret stops signing; absent without an overlap.
@@ -3025,6 +3037,10 @@ export type TransactionResponse = {
      * The recurring rule whose occurrence this row settles; omitted when none.
      */
     recurring_rule_id?: string | null;
+    /**
+     * The purchase this refund gives back: linked by itself on an account pooled with someone, or by hand; “My part” splits the refund as it split the purchase. Omitted when there's no link.
+     */
+    refund_of_id?: string | null;
     relationships: TransactionRelationshipsResponse;
     /**
      * `service_period_from` and `service_period_to` are the period a business operation pays for: the accrual P&L spreads it over these days.
