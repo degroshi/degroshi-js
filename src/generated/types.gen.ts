@@ -136,6 +136,10 @@ export type AccountListResponse = {
     connection?: AccountConnection | null;
     created_at: string;
     /**
+     * A credit card's or credit line's use of its limit, in the account's own currency (a converted list converts current_balance and credit_limit, not this); set for credit_card and credit with a limit above zero.
+     */
+    credit?: CreditUsage | null;
+    /**
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
      */
     credit_limit?: string | null;
@@ -211,6 +215,10 @@ export type AccountListResponse = {
      * Account sharing, “My part”: the part of current_balance that counts in this space's totals, in the same currency: the requester's capital on an account pooled with them, the balance less the grantees' capital on an account this space pools with others. Absent where the whole balance counts. Totals count include_in_net_worth ? (share_amount ?? current_balance) : 0, with the usual sign rules.
      */
     share_amount?: string | null;
+    /**
+     * Share_amount as a percent of current_balance, whole, rounded once; sent with share_amount while the balance is above zero. Both are in the account's own currency.
+     */
+    share_percent?: string | null;
     /**
      * `shared_with` lists the people an account of this space is shared with.
      */
@@ -278,6 +286,10 @@ export type AccountResponse = {
     connection?: AccountConnection | null;
     created_at: string;
     /**
+     * A credit card's or credit line's use of its limit, in the account's own currency (a converted list converts current_balance and credit_limit, not this); set for credit_card and credit with a limit above zero.
+     */
+    credit?: CreditUsage | null;
+    /**
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
      */
     credit_limit?: string | null;
@@ -353,6 +365,10 @@ export type AccountResponse = {
      * Account sharing, “My part”: the part of current_balance that counts in this space's totals, in the same currency: the requester's capital on an account pooled with them, the balance less the grantees' capital on an account this space pools with others. Absent where the whole balance counts. Totals count include_in_net_worth ? (share_amount ?? current_balance) : 0, with the usual sign rules.
      */
     share_amount?: string | null;
+    /**
+     * Share_amount as a percent of current_balance, whole, rounded once; sent with share_amount while the balance is above zero. Both are in the account's own currency.
+     */
+    share_percent?: string | null;
     /**
      * `shared_with` lists the people an account of this space is shared with.
      */
@@ -408,6 +424,10 @@ export type AccountWithConvertedBalance = {
      */
     archived_at?: string | null;
     /**
+     * The row's counted amount as a percent of total_assets, one place; sent when the row has a rate and counts above zero.
+     */
+    asset_share_percent?: string | null;
+    /**
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
      */
     available_balance?: string | null;
@@ -443,6 +463,10 @@ export type AccountWithConvertedBalance = {
      */
     converted_share_amount?: string | null;
     created_at: string;
+    /**
+     * A credit card's or credit line's use of its limit, in the account's own currency (a converted list converts current_balance and credit_limit, not this); set for credit_card and credit with a limit above zero.
+     */
+    credit?: CreditUsage | null;
     /**
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
      */
@@ -520,6 +544,10 @@ export type AccountWithConvertedBalance = {
      */
     share_amount?: string | null;
     /**
+     * Share_amount as a percent of current_balance, whole, rounded once; sent with share_amount while the balance is above zero. Both are in the account's own currency.
+     */
+    share_percent?: string | null;
+    /**
      * `shared_with` lists the people an account of this space is shared with.
      */
     shared_with?: Array<SharedWith> | null;
@@ -543,6 +571,15 @@ export type AccountWithConvertedBalance = {
      * The account row version (also the ETag): send it as If-Match on PATCH / DELETE to detect concurrent edits (412).
      */
     version?: number | null;
+};
+
+export type AccountsBoard = {
+    /**
+     * The home screen's credit tray: the cards, their sums and the other debts beside them.
+     */
+    credit: BoardCredit;
+    folders?: Array<BoardFolder> | null;
+    sections?: Array<BoardSection> | null;
 };
 
 export type AccountsCurrencyInfo = {
@@ -643,6 +680,119 @@ export type BalanceResult = {
      * Adjusted (the difference became one balance adjustment), unchanged, stale (an older as_of than the last applied) or failed.
      */
     status: 'adjusted' | 'unchanged' | 'stale' | 'failed';
+};
+
+export type BoardCredit = {
+    /**
+     * What the cards can still spend: each card's limit plus its balance, at least 0.
+     */
+    available: string;
+    /**
+     * The credit cards and lines with a limit above zero that net worth counts, the most used first.
+     */
+    cards?: Array<BoardCreditCard> | null;
+    /**
+     * The cards' credit used: each card's balance below zero.
+     */
+    debt: string;
+    /**
+     * `is_partial` says an account net worth counts had no rate and is left out of a figure it would change.
+     */
+    is_partial: boolean;
+    /**
+     * What is owed to the person on loans they lent out.
+     */
+    lent: string;
+    /**
+     * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+     */
+    limit: string;
+    /**
+     * Owed outside the cards on accounts that are debts by nature: a borrowed loan, a mortgage, a credit card or line without a limit.
+     */
+    other_debt: string;
+    /**
+     * An everyday account below zero: owed, but not a loan.
+     */
+    overdrawn: string;
+    /**
+     * The debt over the limit, a whole percent rounded once (past 100 over the limit); null without a card.
+     */
+    used_percent?: string | null;
+};
+
+export type BoardCreditCard = {
+    account_id: string;
+    /**
+     * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+     */
+    debt: string;
+    /**
+     * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+     */
+    limit: string;
+    /**
+     * The card's debt over its limit, a whole percent rounded once (past 100 over the limit).
+     */
+    used_percent: string;
+};
+
+export type BoardEntry = {
+    account_id?: string | null;
+    folder_key?: string | null;
+    kind: 'account' | 'folder';
+};
+
+export type BoardFolder = {
+    account_ids?: Array<string> | null;
+    /**
+     * `balance_total` adds every balance with its sign, in net worth or not (the sum beside the count when there is credit); null when none has a rate.
+     */
+    balance_total?: string | null;
+    /**
+     * Credit adds the credit accounts' debt, what can still be spent and the limits, every credit account in net worth or not; absent without one, or when one has no rate.
+     */
+    credit?: FolderCredit | null;
+    is_balance_total_partial: boolean;
+    is_partial: boolean;
+    /**
+     * The brand's site («monobank.ua»), the provider code, or `own:<id>` for an own folder.
+     */
+    key: string;
+    name: string;
+    /**
+     * `own_balance` adds the positive balances net worth counts (the tile's own money).
+     */
+    own_balance: string;
+    /**
+     * The own folder behind it; absent for an automatic one.
+     */
+    own_folder_id?: string | null;
+    /**
+     * The section the folder sits in: the one holding most of its accounts.
+     */
+    section_key: 'debit' | 'credit' | 'savings' | 'ewallet' | 'investment' | 'accounts' | 'loans';
+    /**
+     * Total adds the counted amounts of its accounts net worth counts (the folder page); null when none has a rate.
+     */
+    total?: string | null;
+};
+
+export type BoardSection = {
+    entries?: Array<BoardEntry> | null;
+    /**
+     * A counted account is in another currency, so the total reads «≈».
+     */
+    is_approximate: boolean;
+    /**
+     * A counted account has no rate into base_currency and is left out of total.
+     */
+    is_partial: boolean;
+    key: 'debit' | 'credit' | 'savings' | 'ewallet' | 'investment' | 'accounts' | 'loans';
+    /**
+     * Total adds what the section shows that net worth counts (each account's counted amount, its part on a pooled account), in base_currency; null when nothing in it counts.
+     */
+    total?: string | null;
 };
 
 export type BrandResponse = {
@@ -859,6 +1009,10 @@ export type CashFlowPoint = {
      */
     net: string;
     period: string;
+    /**
+     * Net of income in percent to one place, "0" without income.
+     */
+    savings_rate_percent: string;
 };
 
 export type CashFlowResponse = {
@@ -888,6 +1042,10 @@ export type CashFlowResponse = {
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
      */
     total_income: string;
+    /**
+     * Total_income less total_expenses.
+     */
+    total_net: string;
 };
 
 export type CashFlowResponseEnvelope = {
@@ -987,6 +1145,11 @@ export type CategoryAnalyticsItem = {
      * `own_income` and `own_expenses` are what is booked to the category itself, beside its children (with children rolled up: the category's figure less theirs; otherwise its figure).: the sunburst's own slice.
      */
     own_income: string;
+    own_percentage_of_parent_expenses: number;
+    /**
+     * `own_percentage_of_parent_income`/Expenses are the own part's share of the category's figure (own_income of income, own_expenses of expenses): the own row under the category in a drill-down; 100 for a category without children.
+     */
+    own_percentage_of_parent_income: number;
     parent_id?: string | null;
     percentage_of_categories_expenses: number;
     /**
@@ -1015,6 +1178,11 @@ export type CategoryAnalyticsResponse = {
     categories_income: string;
     currencyInfo: AnalyticsCurrencyInfo;
     /**
+     * `expense_side` and `income_side` are the breakdown card's header for each side: its amount, rows and operations, ready to show.
+     */
+    expense_side: CategorySide;
+    income_side: CategorySide;
+    /**
      * `missing_rates` lists currencies whose amounts could not be converted into the response currency (no exchange rate available). Those amounts are excluded from the totals above; empty/omitted when everything converted.
      */
     missing_rates?: Array<string> | null;
@@ -1037,6 +1205,16 @@ export type CategoryAnalyticsResponse = {
      */
     pending_valuation?: number | null;
     period: DateRange;
+    /**
+     * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+     */
+    rest_expenses?: string | null;
+    /**
+     * rest_income and rest_expenses, with top=N, are everything past the N largest rows by income and by spending, where the spending without a category competes as one row (the month as a waterfall: its N steps, then the rest), and rest_percentage_of_income / _expenses their share of total_income / total_expenses. Absent without top.
+     */
+    rest_income?: string | null;
+    rest_percentage_of_expenses?: number | null;
+    rest_percentage_of_income?: number | null;
     /**
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
      */
@@ -1086,6 +1264,21 @@ export type CategoryReview = {
      * The step that chose it: rule, memory, brand, knn, profile, model or web.
      */
     source: 'rule' | 'memory' | 'brand' | 'knn' | 'profile' | 'model' | 'web';
+};
+
+export type CategorySide = {
+    /**
+     * The rows' money on this side.
+     */
+    amount: string;
+    /**
+     * The rows' operations, as each row counts them.
+     */
+    count: number;
+    /**
+     * How many rows have money on this side.
+     */
+    rows: number;
 };
 
 export type CategorySummary = {
@@ -1319,6 +1512,29 @@ export type CreatedEndpointResponseEnvelope = {
      * Always true
      */
     success: boolean;
+};
+
+export type CreditUsage = {
+    /**
+     * The limit plus the balance (own money on the card adds to it); below zero past the limit.
+     */
+    available: string;
+    /**
+     * The credit used: the balance below zero, else 0.
+     */
+    debt: string;
+    /**
+     * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+     */
+    limit: string;
+    /**
+     * How far the debt is past the limit (−available), sent only then: the tile leads with the debt.
+     */
+    over_limit?: string | null;
+    /**
+     * The debt over the limit, two places, at most 100: the bar's width.
+     */
+    used_percent: string;
 };
 
 export type DateRange = {
@@ -1621,6 +1837,21 @@ export type EventListPageEnvelope = {
      * Always true
      */
     success: boolean;
+};
+
+export type FolderCredit = {
+    /**
+     * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+     */
+    available: string;
+    /**
+     * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+     */
+    debt: string;
+    /**
+     * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+     */
+    limit: string;
 };
 
 export type Frequency = 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'yearly';
@@ -1927,7 +2158,7 @@ export type NetWorthChange = {
      */
     amount: string;
     /**
-     * Percent of the previous capital's size, two places; absent when the previous capital was zero.
+     * Percent of the previous capital's size, one place as clients show it; absent when the previous capital was zero.
      */
     percent?: string | null;
     /**
@@ -1953,8 +2184,23 @@ export type NetWorthPoint = {
     net_worth: string;
 };
 
+export type NetWorthRangeChange = {
+    /**
+     * The last point's net_worth minus the first point's.
+     */
+    amount: string;
+    /**
+     * The amount as a percent of the first point's size (its absolute value), one place, rounded once; absent when the first point is zero, and a client then shows no percent rather than working one out.
+     */
+    percent?: string | null;
+};
+
 export type NetWorthResponse = {
     base_currency: string;
+    /**
+     * The accounts page laid out with its totals, sent only with board=true.
+     */
+    board?: AccountsBoard | null;
     by_account?: Array<AccountWithConvertedBalance> | null;
     calculated_at: string;
     /**
@@ -1995,6 +2241,10 @@ export type NetWorthTimeSeriesResponse = {
      */
     missing_rates?: Array<string> | null;
     points?: Array<NetWorthPoint> | null;
+    /**
+     * The last point against the first: the move over the range as charted. Absent without points; a client then shows no change and never works one out from the points.
+     */
+    range_change?: NetWorthRangeChange | null;
 };
 
 export type NetWorthTimeSeriesResponseEnvelope = {
@@ -2721,6 +2971,10 @@ export type SummaryResponse = {
     pending_valuation?: number | null;
     period: DateRange;
     savings_rate: number;
+    /**
+     * Net_savings of total_income in percent to one place, "0" without income.
+     */
+    savings_rate_percent: string;
     top_expense_category?: CategorySummary | null;
     /**
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
@@ -3381,6 +3635,11 @@ export type UncategorizedActivity = {
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
      */
     net: string;
+    percentage_of_expenses: number;
+    /**
+     * `percentage_of_income`/Expenses are its share of total_income / total_expenses, as a category's.
+     */
+    percentage_of_income: number;
 };
 
 export type UncategorizedSpending = {
@@ -3630,6 +3889,10 @@ export type GetAccountsNetWorthData = {
          * Base currency (default: the user's base currency)
          */
         base?: string;
+        /**
+         * Add the accounts page laid out with its totals: sections in canvas order with their entries and totals, and the folders with theirs, every amount in base_currency
+         */
+        board?: boolean;
     };
     url: '/v1/accounts/net-worth';
 };
@@ -3827,7 +4090,7 @@ export type GetAnalyticsCategoriesData = {
          */
         aggregationMode?: string;
         /**
-         * Slices a client shows (1 to 50): others_* then carry the top-level categories past the top largest, by spending and by income
+         * Slices a client shows (1 to 50): others_* then carry the top-level categories past the top largest, by spending and by income, and rest_* everything past the top largest rows with the spending without a category as one row
          */
         top?: number;
     };

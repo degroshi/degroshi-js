@@ -3,6 +3,43 @@
 Versions follow semver; the major version follows the API's (v1). The API part of each entry comes from comparing the
 public spec with the last release (oasdiff); the SDK part lists SDK-only changes.
 
+## 1.0.0-beta.19 (2026-12-03)
+
+### API
+
+- `GET /v1/accounts`, `GET /v1/accounts/{id}` and the accounts in `GET /v1/accounts/net-worth` send `credit` for a
+  credit card or credit line with a limit above zero: how much of the limit is used, in the account's own currency. It
+  holds `debt` (the credit used: the balance below zero, else 0), `available` (the limit plus the balance, below zero
+  past the limit), `limit`, `used_percent` (the debt as a percent of the limit, two places, at most 100) and
+  `over_limit` (how far the debt is past the limit, sent only then). A shared account adds `share_percent`: its
+  `share_amount` as a whole percent of `current_balance`, sent with `share_amount` while the balance is above zero.
+- `GET /v1/accounts/net-worth`: each account in `by_account` adds `asset_share_percent`, its counted amount as a percent
+  of `total_assets` (one place; sent when it has a rate and counts above zero). An optional `board=true` query parameter
+  adds `board`, the accounts page laid out with its totals, every amount in `base_currency`. `sections` (`debit`,
+  `credit`, `savings`, `ewallet`, `investment`, `accounts`, `loans`, in the page's order) list their entries (an account
+  or a folder) with `total` (what net worth counts in the section), `is_partial` (an account without a rate is left out)
+  and `is_approximate` (an account in another currency was converted). `folders` (one bank's or site's accounts, and
+  your own folders) carry `total` (what net worth counts), `own_balance` (the positive balances it counts),
+  `balance_total` (every balance with its sign) and their credit accounts' `debt`, `available` and `limit`. `credit`
+  sums up the credit: the cards and lines net worth counts, the most used first, their `debt`, `limit`, `available` and
+  a whole `used_percent`, beside `other_debt` (debts by nature, such as a loan or a mortgage), `overdrawn` (an everyday
+  account below zero) and `lent` (what you're owed on loans you gave).
+- `GET /v1/analytics/net-worth` adds `range_change`: the last point against the first, as `amount` and `percent` (of the
+  first point's size, one place; absent when the first point is zero). It's absent without points.
+- `GET /v1/analytics/summary` adds `savings_rate_percent`: `net_savings` as a percent of `total_income` (one place, "0"
+  without income). `GET /v1/analytics/cashflow` adds `total_net` (`total_income` less `total_expenses`) and each point's
+  `savings_rate_percent`, its net as a percent of its income.
+- `GET /v1/analytics/categories` adds `expense_side` and `income_side`, each side's header: `amount` (the rows' money),
+  `rows` (how many rows have money on that side) and `count` (their operations). Each category adds
+  `own_percentage_of_parent_income` and `own_percentage_of_parent_expenses` (the share of its figure booked to the
+  category itself, 100 without subcategories), and `uncategorized` adds `percentage_of_income` and
+  `percentage_of_expenses` (its share of `total_income` and `total_expenses`). With `top`, `rest_income` and
+  `rest_expenses` hold everything past the `top` largest rows, where the spending without a category counts as one row,
+  and `rest_percentage_of_income` and `rest_percentage_of_expenses` their share of the totals.
+- Every percentage in `GET /v1/analytics/categories` and `GET /v1/analytics/spending` now comes to one decimal place,
+  rounded once from the exact share; before, it wasn't rounded. `change_24h.percent` in `GET /v1/accounts/net-worth` now
+  has one decimal place instead of two.
+
 ## 1.0.0-beta.18 (2026-12-03)
 
 ### API
