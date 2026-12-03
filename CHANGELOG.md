@@ -3,6 +3,20 @@
 Versions follow semver; the major version follows the API's (v1). The API part of each entry comes from comparing the
 public spec with the last release (oasdiff); the SDK part lists SDK-only changes.
 
+## 1.0.0-beta.18 (2026-12-03)
+
+### API
+
+- `GET /v1/analytics/categories` sends each category's shares ready to show: `own_income` and `own_expenses`
+  (what is booked to the category itself, beside its children), `percentage_of_categories_income` and
+  `percentage_of_categories_expenses` (its share of every category's figure) and `percentage_of_parent_income` and
+  `percentage_of_parent_expenses` (a subcategory's share of its parent, 0 for a top-level category). The response
+  adds `categories_income` and `categories_expenses`: the period's totals less the operations without a category.
+- `GET /v1/analytics/categories` takes an optional `top` query parameter (1 to 50). With it, `others_income` and
+  `others_expenses` carry the top-level categories past the `top` largest, and
+  `others_percentage_of_categories_income` and `others_percentage_of_categories_expenses` their shares. Without `top`
+  they are omitted.
+
 ## 1.0.0-beta.17 (2026-11-30)
 
 ### API
@@ -10,9 +24,10 @@ public spec with the last release (oasdiff); the SDK part lists SDK-only changes
 - A refund linked to the purchase it gives back names that purchase: `refund_of_id` on `GET /v1/transactions`,
   `GET` and `PATCH /v1/transactions/{id}`, `POST /v1/transactions`, and the `transaction.created` and
   `transaction.updated` webhooks. It is omitted when there is no link.
-- A webhook endpoint whose signing secret was reported as published somewhere says so: `secret_leak` (`at`, and the
-  `url` where it was found when the report named one) on `GET /v1/webhooks`, `POST /v1/webhooks` (in `endpoint`),
-  `GET` and `PATCH /v1/webhooks/{id}`, and the pause and resume responses.
+- A webhook endpoint whose signing secret was found in public code gets a new secret by itself and says so:
+  `secret_leak` (`at`, and the `url` where it was found when the report named one) on `GET /v1/webhooks`,
+  `POST /v1/webhooks` (in `endpoint`), `GET` and `PATCH /v1/webhooks/{id}`, and the pause and resume responses. The
+  secret shown since is the new one.
 
 ## 1.0.0-beta.16 (2026-11-26)
 

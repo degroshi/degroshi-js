@@ -979,14 +979,40 @@ export type CategoryAnalyticsItem = {
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
      */
     net: string;
+    /**
+     * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+     */
+    own_expenses: string;
+    /**
+     * `own_income` and `own_expenses` are what is booked to the category itself, beside its children (with children rolled up: the category's figure less theirs; otherwise its figure).: the sunburst's own slice.
+     */
+    own_income: string;
     parent_id?: string | null;
+    percentage_of_categories_expenses: number;
+    /**
+     * `percentage_of_categories_income`/Expenses are the category's share of every category's figure (categories_income / categories_expenses: the period's total less the operations without a category), the sunburst's share of all.
+     */
+    percentage_of_categories_income: number;
     percentage_of_expenses: number;
     percentage_of_income: number;
+    percentage_of_parent_expenses: number;
+    /**
+     * `percentage_of_parent_income`/Expenses are a subcategory's share of its parent's figure (the sunburst's share of the parent); 0 for a top-level category.
+     */
+    percentage_of_parent_income: number;
 };
 
 export type CategoryAnalyticsResponse = {
     categories?: Array<CategoryAnalyticsItem> | null;
     categories_count: number;
+    /**
+     * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+     */
+    categories_expenses: string;
+    /**
+     * `categories_income` and `categories_expenses` are the categories' part of the totals (the totals less uncategorized): what the sunburst's share of all is a share of.
+     */
+    categories_income: string;
     currencyInfo: AnalyticsCurrencyInfo;
     /**
      * `missing_rates` lists currencies whose amounts could not be converted into the response currency (no exchange rate available). Those amounts are excluded from the totals above; empty/omitted when everything converted.
@@ -996,6 +1022,16 @@ export type CategoryAnalyticsResponse = {
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
      */
     net: string;
+    /**
+     * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+     */
+    others_expenses?: string | null;
+    /**
+     * others_income and others_expenses, with top=N, are the top-level categories past the N largest by income and by spending (a breakdown's rest after its N slices), and others_percentage_of_categories_income / _expenses their share of categories_income / categories_expenses. Absent without top.
+     */
+    others_income?: string | null;
+    others_percentage_of_categories_expenses?: number | null;
+    others_percentage_of_categories_income?: number | null;
     /**
      * `pending_valuation` counts the business-space transactions of the period that have no UAH value yet (the NBU rate of their legal date is not published, or the valuation has not run): they are left out of the totals above until valued. Omitted when 0 and in personal spaces.
      */
@@ -3790,6 +3826,10 @@ export type GetAnalyticsCategoriesData = {
          * Aggregation mode: standalone, aggregatedWithChildren, childrenOnly
          */
         aggregationMode?: string;
+        /**
+         * Slices a client shows (1 to 50): others_* then carry the top-level categories past the top largest, by spending and by income
+         */
+        top?: number;
     };
     url: '/v1/analytics/categories';
 };
