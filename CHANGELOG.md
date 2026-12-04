@@ -3,6 +3,31 @@
 Versions follow semver; the major version follows the API's (v1). The API part of each entry comes from comparing the
 public spec with the last release (oasdiff); the SDK part lists SDK-only changes.
 
+## 1.0.0-beta.20 (2026-12-04)
+
+### API
+
+- `GET /v1/accounts`, `GET /v1/accounts/{id}` and the accounts in `GET /v1/accounts/net-worth` send an account's terms
+  as figures, in `current_balance`'s currency and rounded once. With `goal_amount`, a savings account adds
+  `progress_percent` (the whole percent saved, rounded down, at most 100) and `goal_left` (what is still missing, 0 once
+  reached), and with `goal_date` also `monthly_pace` (`goal_left` over the months to that date, the current month
+  counting as one; absent once reached or past the date). A credit card or credit line adds `debt` (the balance below
+  zero as a positive amount, 0 with own funds) and `minimum_due` (`minimum_payment_percent` of the debt, at least
+  `minimum_payment_amount` and at most the debt; absent without either term or without a debt). With `term_end_date`, an
+  account adds `months_left`: the whole months from today, in your time zone, to that date (12 March to 11 April is 0,
+  to 12 April is 1; 0 once it's reached).
+- `GET /v1/accounts/net-worth` adds `account_count`, how many accounts net worth counts (the rows of `by_account`). With
+  `board=true`, `board` adds `assets`, the accounts with money on them as the overview shows them: `parts`, the open
+  accounts net worth counts above zero, the largest first (all of them up to six, else the five largest), each with
+  `account_id`, `amount` (what it counts for in `base_currency`, a shared account's part), `share_percent` (a whole
+  percent of `total_assets`), `own_amount` and `own_currency`; `other`, the rest folded together, with `amount`,
+  `share_percent` and `count` (null with six or fewer); `account_count` (the accounts with money on them, the folded
+  ones included), `excluded_count` (open accounts left out of net worth) and `is_partial` (an account without a rate is
+  left out of the rows).
+- `GET /v1/analytics/net-worth` with `account_ids` naming one credit card or credit line gives each point
+  `credit_available` (the limit plus the balance, never below 0) and `credit_debt` (the credit used: the balance below
+  zero as a positive amount), rounded once. Other series don't send them.
+
 ## 1.0.0-beta.19 (2026-12-03)
 
 ### API

@@ -149,6 +149,10 @@ export type AccountListResponse = {
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
      */
     current_balance: string;
+    /**
+     * A credit card's or credit line's debt in current_balance's currency, rounded once: the negative balance as a positive amount, 0 with own funds (the account view's grace period stat; credit.debt is the same in the account's own currency); set for credit_card and credit.
+     */
+    debt?: string | null;
     display_order: number;
     /**
      * A savings goal in the account's currency (above 0).
@@ -158,6 +162,10 @@ export type AccountListResponse = {
      * The day the goal should be reached by.
      */
     goal_date?: string | null;
+    /**
+     * What a savings account still misses to goal_amount, 0 once reached, in current_balance's currency; sent with goal_amount.
+     */
+    goal_left?: string | null;
     /**
      * The longest interest-free period the bank states (1–200). Descriptive: the due day sets the date.
      */
@@ -195,6 +203,10 @@ export type AccountListResponse = {
         [key: string]: unknown;
     } | null;
     /**
+     * A credit card's or credit line's minimum payment: minimum_payment_percent of the debt (the negative current_balance), at least minimum_payment_amount and at most the debt, in current_balance's currency; absent without either term or without a debt.
+     */
+    minimum_due?: string | null;
+    /**
      * The least the minimum payment can be, in the account's currency. The minimum due is the larger of the percent of the debt and this, at most the debt.
      */
     minimum_payment_amount?: string | null;
@@ -202,6 +214,14 @@ export type AccountListResponse = {
      * A credit card's or line's minimum payment in percent of the debt (0–100, at most 2 decimals): «5%».
      */
     minimum_payment_percent?: string | null;
+    /**
+     * What to put aside a month to reach goal_amount by goal_date: goal_left over the months to that date, the current month counting as one (in the requester's zone), in current_balance's currency; absent without a goal date, once reached, or after the date.
+     */
+    monthly_pace?: string | null;
+    /**
+     * The whole months from today (in the requester's zone) to term_end_date, a month ending on the same day of the month (12 Mar to 11 Apr is 0, to 12 Apr is 1), 0 once the date is reached or past; sent with term_end_date.
+     */
+    months_left?: number | null;
     name: string;
     /**
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
@@ -211,6 +231,10 @@ export type AccountListResponse = {
      * The day of the month by which the minimum payment is due and the grace period ends (1–31; in a shorter month, its last day).
      */
     payment_due_day?: number | null;
+    /**
+     * A savings account's progress toward goal_amount: the whole percent of it saved, rounded down and at most 100; sent with goal_amount. A balance below zero counts as nothing saved.
+     */
+    progress_percent?: string | null;
     /**
      * Account sharing, “My part”: the part of current_balance that counts in this space's totals, in the same currency: the requester's capital on an account pooled with them, the balance less the grantees' capital on an account this space pools with others. Absent where the whole balance counts. Totals count include_in_net_worth ? (share_amount ?? current_balance) : 0, with the usual sign rules.
      */
@@ -299,6 +323,10 @@ export type AccountResponse = {
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
      */
     current_balance: string;
+    /**
+     * A credit card's or credit line's debt in current_balance's currency, rounded once: the negative balance as a positive amount, 0 with own funds (the account view's grace period stat; credit.debt is the same in the account's own currency); set for credit_card and credit.
+     */
+    debt?: string | null;
     display_order: number;
     /**
      * A savings goal in the account's currency (above 0).
@@ -308,6 +336,10 @@ export type AccountResponse = {
      * The day the goal should be reached by.
      */
     goal_date?: string | null;
+    /**
+     * What a savings account still misses to goal_amount, 0 once reached, in current_balance's currency; sent with goal_amount.
+     */
+    goal_left?: string | null;
     /**
      * The longest interest-free period the bank states (1–200). Descriptive: the due day sets the date.
      */
@@ -345,6 +377,10 @@ export type AccountResponse = {
         [key: string]: unknown;
     } | null;
     /**
+     * A credit card's or credit line's minimum payment: minimum_payment_percent of the debt (the negative current_balance), at least minimum_payment_amount and at most the debt, in current_balance's currency; absent without either term or without a debt.
+     */
+    minimum_due?: string | null;
+    /**
      * The least the minimum payment can be, in the account's currency. The minimum due is the larger of the percent of the debt and this, at most the debt.
      */
     minimum_payment_amount?: string | null;
@@ -352,6 +388,14 @@ export type AccountResponse = {
      * A credit card's or line's minimum payment in percent of the debt (0–100, at most 2 decimals): «5%».
      */
     minimum_payment_percent?: string | null;
+    /**
+     * What to put aside a month to reach goal_amount by goal_date: goal_left over the months to that date, the current month counting as one (in the requester's zone), in current_balance's currency; absent without a goal date, once reached, or after the date.
+     */
+    monthly_pace?: string | null;
+    /**
+     * The whole months from today (in the requester's zone) to term_end_date, a month ending on the same day of the month (12 Mar to 11 Apr is 0, to 12 Apr is 1), 0 once the date is reached or past; sent with term_end_date.
+     */
+    months_left?: number | null;
     name: string;
     /**
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
@@ -361,6 +405,10 @@ export type AccountResponse = {
      * The day of the month by which the minimum payment is due and the grace period ends (1–31; in a shorter month, its last day).
      */
     payment_due_day?: number | null;
+    /**
+     * A savings account's progress toward goal_amount: the whole percent of it saved, rounded down and at most 100; sent with goal_amount. A balance below zero counts as nothing saved.
+     */
+    progress_percent?: string | null;
     /**
      * Account sharing, “My part”: the part of current_balance that counts in this space's totals, in the same currency: the requester's capital on an account pooled with them, the balance less the grantees' capital on an account this space pools with others. Absent where the whole balance counts. Totals count include_in_net_worth ? (share_amount ?? current_balance) : 0, with the usual sign rules.
      */
@@ -477,6 +525,10 @@ export type AccountWithConvertedBalance = {
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
      */
     current_balance: string;
+    /**
+     * A credit card's or credit line's debt in current_balance's currency, rounded once: the negative balance as a positive amount, 0 with own funds (the account view's grace period stat; credit.debt is the same in the account's own currency); set for credit_card and credit.
+     */
+    debt?: string | null;
     display_order: number;
     /**
      * A savings goal in the account's currency (above 0).
@@ -486,6 +538,10 @@ export type AccountWithConvertedBalance = {
      * The day the goal should be reached by.
      */
     goal_date?: string | null;
+    /**
+     * What a savings account still misses to goal_amount, 0 once reached, in current_balance's currency; sent with goal_amount.
+     */
+    goal_left?: string | null;
     /**
      * The longest interest-free period the bank states (1–200). Descriptive: the due day sets the date.
      */
@@ -523,6 +579,10 @@ export type AccountWithConvertedBalance = {
         [key: string]: unknown;
     } | null;
     /**
+     * A credit card's or credit line's minimum payment: minimum_payment_percent of the debt (the negative current_balance), at least minimum_payment_amount and at most the debt, in current_balance's currency; absent without either term or without a debt.
+     */
+    minimum_due?: string | null;
+    /**
      * The least the minimum payment can be, in the account's currency. The minimum due is the larger of the percent of the debt and this, at most the debt.
      */
     minimum_payment_amount?: string | null;
@@ -530,6 +590,14 @@ export type AccountWithConvertedBalance = {
      * A credit card's or line's minimum payment in percent of the debt (0–100, at most 2 decimals): «5%».
      */
     minimum_payment_percent?: string | null;
+    /**
+     * What to put aside a month to reach goal_amount by goal_date: goal_left over the months to that date, the current month counting as one (in the requester's zone), in current_balance's currency; absent without a goal date, once reached, or after the date.
+     */
+    monthly_pace?: string | null;
+    /**
+     * The whole months from today (in the requester's zone) to term_end_date, a month ending on the same day of the month (12 Mar to 11 Apr is 0, to 12 Apr is 1), 0 once the date is reached or past; sent with term_end_date.
+     */
+    months_left?: number | null;
     name: string;
     /**
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
@@ -539,6 +607,10 @@ export type AccountWithConvertedBalance = {
      * The day of the month by which the minimum payment is due and the grace period ends (1–31; in a shorter month, its last day).
      */
     payment_due_day?: number | null;
+    /**
+     * A savings account's progress toward goal_amount: the whole percent of it saved, rounded down and at most 100; sent with goal_amount. A balance below zero counts as nothing saved.
+     */
+    progress_percent?: string | null;
     /**
      * Account sharing, “My part”: the part of current_balance that counts in this space's totals, in the same currency: the requester's capital on an account pooled with them, the balance less the grantees' capital on an account this space pools with others. Absent where the whole balance counts. Totals count include_in_net_worth ? (share_amount ?? current_balance) : 0, with the usual sign rules.
      */
@@ -574,6 +646,10 @@ export type AccountWithConvertedBalance = {
 };
 
 export type AccountsBoard = {
+    /**
+     * The overview's money on the accounts: the accounts with money on them as the card's rows show them.
+     */
+    assets: BoardAssets;
     /**
      * The home screen's credit tray: the cards, their sums and the other debts beside them.
      */
@@ -680,6 +756,58 @@ export type BalanceResult = {
      * Adjusted (the difference became one balance adjustment), unchanged, stale (an older as_of than the last applied) or failed.
      */
     status: 'adjusted' | 'unchanged' | 'stale' | 'failed';
+};
+
+export type BoardAssetOther = {
+    /**
+     * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+     */
+    amount: string;
+    count: number;
+    /**
+     * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+     */
+    share_percent: string;
+};
+
+export type BoardAssetPart = {
+    account_id: string;
+    /**
+     * What the account counts for in the display currency (a pooled account's part), rounded once.
+     */
+    amount: string;
+    /**
+     * The same money in the account's own currency, `own_currency` (the row's caption).
+     */
+    own_amount: string;
+    own_currency: string;
+    /**
+     * The account's part of all the money on the accounts (total_assets), a whole percent rounded once.
+     */
+    share_percent: string;
+};
+
+export type BoardAssets = {
+    /**
+     * How many accounts have money on them, the folded ones included (the card's link to all of them).
+     */
+    account_count: number;
+    /**
+     * The open accounts net worth leaves out (their count-in-net-worth switch is off).
+     */
+    excluded_count: number;
+    /**
+     * `is_partial` says an account net worth counts had no rate: it is left out of the rows (missing_rates names its currency).
+     */
+    is_partial: boolean;
+    /**
+     * Other folds the smallest accounts past the first five; null with six or fewer.
+     */
+    other?: BoardAssetOther | null;
+    /**
+     * The open accounts net worth counts above zero, the largest first (the accounts list's order on a tie): all of them up to six, else the five largest, with Other folding the rest.
+     */
+    parts?: Array<BoardAssetPart> | null;
 };
 
 export type BoardCredit = {
@@ -2173,6 +2301,14 @@ export type NetWorthPoint = {
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
      */
     assets: string;
+    /**
+     * `credit_available` and `credit_debt` are a credit card's or line's figures at the point, on a series of that one account: what it could still spend, its limit plus the balance and never below 0, and the credit used, the balance below zero, rounded once. The limit is today's, converted as the balance is. Absent on any other series.
+     */
+    credit_available?: string | null;
+    /**
+     * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
+     */
+    credit_debt?: string | null;
     date: string;
     /**
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
@@ -2196,6 +2332,10 @@ export type NetWorthRangeChange = {
 };
 
 export type NetWorthResponse = {
+    /**
+     * How many accounts net worth counts (by_account's rows): the open ones in net worth, whatever their balance, a shared one with the person's part.
+     */
+    account_count: number;
     base_currency: string;
     /**
      * The accounts page laid out with its totals, sent only with board=true.
