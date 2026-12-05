@@ -2088,6 +2088,10 @@ export type LinkedActivityLeg = {
      * The amount of the asset that moved, always positive.
      */
     quantity: string;
+    /**
+     * The most fraction digits quantity shows, trailing zeros trimmed: the asset's own decimals when the source gave them, else the exact value's.
+     */
+    quantity_decimals: number;
     symbol: string;
     /**
      * Its fiat value at the time, in Currency.
@@ -3707,6 +3711,10 @@ export type TransferResponse = {
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
      */
     quantity: string;
+    /**
+     * The most fraction digits quantity shows, trailing zeros trimmed.
+     */
+    quantity_decimals: number;
     to_account_id?: string | null;
     to_account_name?: string | null;
     to_hidden: boolean;

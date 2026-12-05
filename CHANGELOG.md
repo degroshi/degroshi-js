@@ -3,6 +3,17 @@
 Versions follow semver; the major version follows the API's (v1). The API part of each entry comes from comparing the
 public spec with the last release (oasdiff); the SDK part lists SDK-only changes.
 
+## 1.0.0-beta.21 (2026-12-04)
+
+### API
+
+- Transactions in every response that carries them (`GET /v1/transactions`, `POST /v1/transactions`,
+  `GET /v1/transactions/{id}`, `PATCH /v1/transactions/{id}`) and in the `transaction.created` and `transaction.updated`
+  webhooks: each leg in `linked_activity.legs`, the fee in `linked_activity.fee` and the `portfolio_transfer` of a row
+  of kind `portfolio_transfer` add `quantity_decimals`, how many decimals `quantity` shows, from 0 to 18: the asset's
+  own when the source gives them (18 for ETH, 6 for USDC), else every digit of the exact value. Show `quantity` with at
+  most that many decimals, without trailing zeros.
+
 ## 1.0.0-beta.20 (2026-12-04)
 
 ### API
