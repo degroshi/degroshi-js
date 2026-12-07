@@ -3,6 +3,19 @@
 Versions follow semver; the major version follows the API's (v1). The API part of each entry comes from comparing the
 public spec with the last release (oasdiff); the SDK part lists SDK-only changes.
 
+## 1.0.0-beta.23 (2026-12-07)
+
+### API
+
+- `GET /v1/budgets/{id}` sends how much is spent as figures. The budget adds `percent`, how much of `total_budget` was
+  spent as a whole percent rounded half up (60 for 7 200 of 12 000, over 100 past it, 0 without a total). Each limit in
+  `allocations` adds its own `percent` of `amount`, `left` (what is still under `amount`) and `over` (how far spending
+  went past it) at the currency’s places, and its `display` adds `left` and `over` in the display currency. `left` and
+  `over` are 0 or more, and never both above 0. All of them are optional and nullable.
+- `GET /v1/recurring-transactions/occurrences` takes an optional `currency` query parameter, a currency code such as
+  `UAH`: `totals` and each occurrence’s `display` come in that currency, ahead of the `X-Display-Currency` header. A
+  value that isn’t a currency code answers 400.
+
 ## 1.0.0-beta.22 (2026-12-07)
 
 ### API

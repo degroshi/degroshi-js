@@ -676,6 +676,14 @@ export type AllocationDisplay = {
      */
     daily_allowance?: string | null;
     /**
+     * The allocation's left worked out from these figures, at the display currency's places.
+     */
+    left?: string | null;
+    /**
+     * The allocation's over worked out from these figures, at the display currency's places.
+     */
+    over?: string | null;
+    /**
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
      */
     remaining: string;
@@ -957,13 +965,25 @@ export type BudgetAllocationResponse = {
     display?: AllocationDisplay | null;
     id: string;
     /**
+     * What is still under amount: 0 or more, at the currency's places; 0 while over isn't.
+     */
+    left?: string | null;
+    /**
      * `missing_rates` lists spending currencies without an exchange rate into the budget currency; that spending is not included in spent.
      */
     missing_rates?: Array<string> | null;
     /**
+     * How far spent went past amount: 0 or more, at the currency's places; 0 while left isn't.
+     */
+    over?: string | null;
+    /**
      * The group allocation this one is an inner limit of: the budget's allocation of the nearest ancestor category; null at the top level. An inner limit is part of its group's amount and the group's spent already includes it, so the budget's totals count only top-level allocations.
      */
     parent_allocation_id?: string | null;
+    /**
+     * Spent as a whole percent of amount, rounded half up: 60 for 420 of 700, over 100 past it.
+     */
+    percent?: number | null;
     progress: number;
     /**
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
@@ -1075,6 +1095,10 @@ export type BudgetResponse = {
      */
     missing_rates?: Array<string> | null;
     name: string;
+    /**
+     * How much of total_budget was spent, as a whole percent rounded half up: 60 for 7 200 of 12 000, over 100 past it, 0 without a total.
+     */
+    percent?: number | null;
     period: BudgetPeriod;
     period_end: string;
     /**
@@ -5110,6 +5134,10 @@ export type ListRecurringOccurrencesData = {
          * Also list the settled occurrences in the window
          */
         with_past?: boolean;
+        /**
+         * The totals' currency, ahead of X-Display-Currency
+         */
+        currency?: string;
     };
     url: '/v1/recurring-transactions/occurrences';
 };
