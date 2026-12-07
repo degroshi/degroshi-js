@@ -3,6 +3,19 @@
 Versions follow semver; the major version follows the API's (v1). The API part of each entry comes from comparing the
 public spec with the last release (oasdiff); the SDK part lists SDK-only changes.
 
+## 1.0.0-beta.24 (2026-12-07)
+
+### API
+
+- `GET /v1/budgets/{id}` adds `health`, where `total_spent` stands against `total_budget`: `ok`, `almost` from 80% (the
+  budget alert’s threshold) or `over` past the total; with no total any spending is `over`. It also adds `left` (what is
+  still under `total_budget`) and `over` (how far spending went past it) at the currency’s places, and `display` adds
+  `left` and `over` in the display currency. `left` and `over` are 0 or more, and never both above 0. All of them are
+  optional and nullable.
+- Webhook events (`WebhookEvent` and every event type): `source` has a new value, `ai_client`, for a write an AI client
+  connected over MCP made, also when the person approved it later. Such writes used to arrive as `app`. The field is
+  still a string, and its description now names the new value.
+
 ## 1.0.0-beta.23 (2026-12-07)
 
 ### API

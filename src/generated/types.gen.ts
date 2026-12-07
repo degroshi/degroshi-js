@@ -33,7 +33,7 @@ export type AccountBalanceUpdatedEvent = {
     id: string;
     object: 'event';
     /**
-     * Who made the change: app, api, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api.
+     * Who made the change: app, api, ai_client, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api, and every write of an AI client connected over MCP is ai_client, also when the person approves it later.
      */
     source: string;
     /**
@@ -1006,6 +1006,14 @@ export type BudgetDisplay = {
      */
     daily_allowance?: string | null;
     /**
+     * The budget's left worked out from these totals, at the display currency's places.
+     */
+    left?: string | null;
+    /**
+     * The budget's over worked out from these totals, at the display currency's places.
+     */
+    over?: string | null;
+    /**
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
      */
     remaining: string;
@@ -1088,13 +1096,25 @@ export type BudgetResponse = {
      * Where an even pace stands today: the share of the period passed, today included (0.0–1.0, like progress, rounded to 4 places); null outside a running period.
      */
     even_pace?: number | null;
+    /**
+     * Where total_spent stands against total_budget: almost from 80 % (the budget alert's threshold), over past the total; with no total any spending is over it.
+     */
+    health?: 'ok' | 'almost' | 'over' | null;
     id: string;
     is_active: boolean;
+    /**
+     * What is still under total_budget: 0 or more, at the currency's places; 0 while over isn't.
+     */
+    left?: string | null;
     /**
      * `missing_rates` lists spending currencies without an exchange rate into the budget currency; that spending is excluded from total_spent.
      */
     missing_rates?: Array<string> | null;
     name: string;
+    /**
+     * How far total_spent went past total_budget: 0 or more, at the currency's places; 0 while left isn't.
+     */
+    over?: string | null;
     /**
      * How much of total_budget was spent, as a whole percent rounded half up: 60 for 7 200 of 12 000, over 100 past it, 0 without a total.
      */
@@ -1166,7 +1186,7 @@ export type BudgetThresholdReachedEvent = {
     id: string;
     object: 'event';
     /**
-     * Who made the change: app, api, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api.
+     * Who made the change: app, api, ai_client, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api, and every write of an AI client connected over MCP is ai_client, also when the person approves it later.
      */
     source: string;
     /**
@@ -1549,7 +1569,7 @@ export type ConnectionStatusChangedEvent = {
     id: string;
     object: 'event';
     /**
-     * Who made the change: app, api, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api.
+     * Who made the change: app, api, ai_client, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api, and every write of an AI client connected over MCP is ai_client, also when the person approves it later.
      */
     source: string;
     /**
@@ -2107,7 +2127,7 @@ export type ImportCompletedEvent = {
     id: string;
     object: 'event';
     /**
-     * Who made the change: app, api, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api.
+     * Who made the change: app, api, ai_client, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api, and every write of an AI client connected over MCP is ai_client, also when the person approves it later.
      */
     source: string;
     /**
@@ -2802,7 +2822,7 @@ export type RecurringDueEvent = {
     id: string;
     object: 'event';
     /**
-     * Who made the change: app, api, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api.
+     * Who made the change: app, api, ai_client, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api, and every write of an AI client connected over MCP is ai_client, also when the person approves it later.
      */
     source: string;
     /**
@@ -2963,7 +2983,7 @@ export type SandboxResetEvent = {
     id: string;
     object: 'event';
     /**
-     * Who made the change: app, api, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api.
+     * Who made the change: app, api, ai_client, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api, and every write of an AI client connected over MCP is ai_client, also when the person approves it later.
      */
     source: string;
     /**
@@ -3240,7 +3260,7 @@ export type TransactionCreatedEvent = {
     id: string;
     object: 'event';
     /**
-     * Who made the change: app, api, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api.
+     * Who made the change: app, api, ai_client, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api, and every write of an AI client connected over MCP is ai_client, also when the person approves it later.
      */
     source: string;
     /**
@@ -3274,7 +3294,7 @@ export type TransactionDeletedEvent = {
     id: string;
     object: 'event';
     /**
-     * Who made the change: app, api, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api.
+     * Who made the change: app, api, ai_client, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api, and every write of an AI client connected over MCP is ai_client, also when the person approves it later.
      */
     source: string;
     /**
@@ -3669,7 +3689,7 @@ export type TransactionUpdatedEvent = {
     id: string;
     object: 'event';
     /**
-     * Who made the change: app, api, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api.
+     * Who made the change: app, api, ai_client, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api, and every write of an AI client connected over MCP is ai_client, also when the person approves it later.
      */
     source: string;
     /**
@@ -3704,7 +3724,7 @@ export type TransactionsBulkUpdatedEvent = {
     id: string;
     object: 'event';
     /**
-     * Who made the change: app, api, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api.
+     * Who made the change: app, api, ai_client, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api, and every write of an AI client connected over MCP is ai_client, also when the person approves it later.
      */
     source: string;
     /**
@@ -3998,7 +4018,7 @@ export type WebhookEvent = {
     id: string;
     object: 'event';
     /**
-     * Who made the change: app, api, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api.
+     * Who made the change: app, api, ai_client, bank_sync, import, recurring, categorize, rule, budget or test. Every write of a request authenticated by an API key is api, and every write of an AI client connected over MCP is ai_client, also when the person approves it later.
      */
     source: string;
     /**
