@@ -77,7 +77,7 @@ export type AccountConnection = {
      */
     name?: string | null;
     /**
-     * The source: monobank, saltedge, zerion, ccxt:binance, …
+     * The source: monobank, zerion, ccxt:binance, …
      */
     provider: string;
 };
@@ -672,6 +672,10 @@ export type AllocationDisplay = {
     amount: string;
     currency: string;
     /**
+     * The allocation's daily_allowance worked out from these figures, at the display currency's places.
+     */
+    daily_allowance?: string | null;
+    /**
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
      */
     remaining: string;
@@ -944,6 +948,10 @@ export type BudgetAllocationResponse = {
      */
     category_name: string;
     /**
+     * What can still go out on this limit each day left in the period, today included, without breaking it: what is left over the budget's days_left, at the currency's places (2, or 8 for BTC and ETH). 0 once it is spent or the period has ended.
+     */
+    daily_allowance?: string | null;
+    /**
      * The allocation in the display currency the device sent (X-Display-Currency), converted at today's rate; null when that is the budget currency, none was sent or there is no rate.
      */
     display?: AllocationDisplay | null;
@@ -973,6 +981,10 @@ export type BudgetAllocationResponse = {
 
 export type BudgetDisplay = {
     currency: string;
+    /**
+     * The budget's daily_allowance worked out from these totals, at the display currency's places.
+     */
+    daily_allowance?: string | null;
     /**
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.
      */
@@ -1035,10 +1047,27 @@ export type BudgetResponse = {
     created_at: string;
     currency: string;
     /**
+     * What can still go out each day left in the period, today included, without breaking total_budget: what is left over days_left, at the currency's places (2, or 8 for BTC and ETH). 0 once the budget is spent or the period has ended; display.daily_allowance is the same in the display currency.
+     */
+    daily_allowance?: string | null;
+    /**
+     * How many of the period's days have started, today included (0 before it starts, days after it ends).
+     */
+    day?: number | null;
+    days?: number | null;
+    /**
+     * The days still to come, today included; 0 once the period has ended.
+     */
+    days_left?: number | null;
+    /**
      * The totals in the display currency the device sent (X-Display-Currency), converted at today's rate; null when that is the budget currency, none was sent or there is no rate. Clients show it first and the budget's own figures as the second line.
      */
     display?: BudgetDisplay | null;
     end_date?: string | null;
+    /**
+     * Where an even pace stands today: the share of the period passed, today included (0.0–1.0, like progress, rounded to 4 places); null outside a running period.
+     */
+    even_pace?: number | null;
     id: string;
     is_active: boolean;
     /**
@@ -1052,6 +1081,10 @@ export type BudgetResponse = {
      * `period_start` / `period_end` are the inclusive calendar dates (space timezone) of the evaluated period: the current one, or the one containing the as_of query date.
      */
     period_start: string;
+    /**
+     * Where today (the user's zone) is against [period_start, period_end]: a period asked for with as_of in the past has ended.
+     */
+    phase?: 'upcoming' | 'running' | 'ended' | null;
     progress: number;
     /**
      * Decimal number encoded as a string (for example "1234.5600"); never a JSON number.

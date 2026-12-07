@@ -3,6 +3,22 @@
 Versions follow semver; the major version follows the API's (v1). The API part of each entry comes from comparing the
 public spec with the last release (oasdiff); the SDK part lists SDK-only changes.
 
+## 1.0.0-beta.22 (2026-12-07)
+
+### API
+
+- `GET /v1/budgets/{id}` says where today, in your time zone, stands in the budget’s period: `phase` (`upcoming`,
+  `running` or `ended`; a period asked for with a past `as_of` has ended), `day` (how many of the period’s days have
+  started, today included), `days` (the period’s length in days), `days_left` (the days still to come, today included; 0
+  once the period has ended) and `even_pace` (the share of the period passed, 0 to 1, rounded to 4 places; null outside
+  a running period). It also adds `daily_allowance`, what can still go out each day left without breaking
+  `total_budget`, at the currency’s places (2, or 8 for BTC and ETH; 0 once the budget is spent or the period has
+  ended): for the budget, in `display.daily_allowance` in the display currency, and for each limit in `allocations` with
+  its own `display.daily_allowance`. All of them are optional and nullable.
+- `GET /v1/accounts`, `GET /v1/accounts/{id}` and the accounts in `GET /v1/accounts/net-worth`: the description of
+  `connection.provider` (`AccountConnection`) no longer lists `saltedge`, as Salt Edge is gone and no account has that
+  value. The field, its format and the other sources are unchanged.
+
 ## 1.0.0-beta.21 (2026-12-04)
 
 ### API
