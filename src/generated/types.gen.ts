@@ -1904,6 +1904,11 @@ export type DeliverySummaryEnvelope = {
     success: boolean;
 };
 
+export type EndpointApp = {
+    client_id: string;
+    name: string;
+};
+
 export type EndpointHealth = {
     /**
      * The last 7 days in the person's zone, oldest first, for the list's sparklines.
@@ -1927,12 +1932,16 @@ export type EndpointResponse = {
      * APIVersion is the payload version the endpoint is pinned to.
      */
     api_version: string;
+    /**
+     * The OAuth app that made the endpoint; absent for the person's own.
+     */
+    app?: EndpointApp | null;
     created_at: string;
     description: string;
     /**
-     * `disabled_reason` says why a disabled endpoint stopped: failing (no 2xx for 3 days) or owner_left (no space left).
+     * `disabled_reason` says why a disabled endpoint stopped: failing (no 2xx for 3 days), owner_left (no space left), or grant_revoked (an app's endpoint whose access the person revoked, moved to another space or narrowed).
      */
-    disabled_reason?: 'failing' | 'owner_left' | null;
+    disabled_reason?: 'failing' | 'owner_left' | 'grant_revoked' | null;
     events?: Array<string> | null;
     /**
      * When the run of failures began; absent while healthy.
@@ -6612,6 +6621,10 @@ export type UpdateWebhookErrors = {
      */
     404: ErrorResponse;
     /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
      * Too Many Requests: this token's or this route's rate limit is used up (BIZ_080). Retry after Retry-After seconds.
      */
     429: ErrorResponse;
@@ -6871,6 +6884,10 @@ export type ResumeWebhookErrors = {
      * Not Found
      */
     404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
     /**
      * Too Many Requests: this token's or this route's rate limit is used up (BIZ_080). Retry after Retry-After seconds.
      */

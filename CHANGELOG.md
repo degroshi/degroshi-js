@@ -3,6 +3,22 @@
 Versions follow semver; the major version follows the API's (v1). The API part of each entry comes from comparing the
 public spec with the last release (oasdiff); the SDK part lists SDK-only changes.
 
+## 1.0.0-beta.25 (2026-12-11)
+
+### API
+
+- Webhook endpoints (`EndpointResponse`, on `GET /v1/webhooks`, `POST /v1/webhooks` in `endpoint`, `GET` and
+  `PATCH /v1/webhooks/{id}` and the pause and resume responses) add optional, nullable `app` (`EndpointApp`:
+  `client_id` and `name`), the OAuth app that made the endpoint; it is absent for the person’s own endpoints.
+- `disabled_reason` has a new value, `grant_revoked`: an app’s endpoint stopped because the app’s access was revoked,
+  moved to another space or narrowed. 1.0.0-beta.24 and earlier don’t list it in their types and return it as a
+  plain string.
+- `PATCH /v1/webhooks/{id}` and `POST /v1/webhooks/{id}/resume` document a `409` answer: `WHK_015` when the app that
+  made the endpoint no longer has access to its space or data, `WHK_016` when a change would widen an app’s endpoint
+  (it can only be narrowed: fewer spaces or event types, the same URL).
+- `x-error-codes` adds `WHK_015` and `WHK_016` (409), `AUTH_070` (403) and `SYS_016` (503: a token’s access can’t be
+  checked right now, retry later).
+
 ## 1.0.0-beta.24 (2026-12-07)
 
 ### API
