@@ -3,6 +3,21 @@
 Versions follow semver; the major version follows the API's (v1). The API part of each entry comes from comparing the
 public spec with the last release (oasdiff); the SDK part lists SDK-only changes.
 
+## 1.0.0-beta.26 (2026-12-18)
+
+### API
+
+- A source’s `created_by` (`SourceResponse`, on `GET` and `POST /v1/sources` and `GET` and `PATCH /v1/sources/{id}`)
+  and an account’s `user_id` (`AccountResponse` on `GET /v1/accounts/{id}`, `AccountListResponse` on
+  `GET /v1/accounts`, `AccountWithConvertedBalance` in `by_account` of `GET /v1/accounts/net-worth`) are now typed
+  `string | null` and optional. The API still sends the key every time; it is `null` only for an OAuth app reading
+  another member’s source or account. 1.0.0-beta.25 and earlier type them as `string` and pass `null` through as it
+  is.
+- `EndpointApp` adds `suspended` (a boolean, always sent): the OAuth app behind the endpoint is suspended, so the
+  endpoint gets nothing until that’s lifted, and events in between are skipped.
+- Descriptions only: `shared_with` and `provider_data` say they are never sent to an OAuth app, and `GrantInfo.people`,
+  `Event.data` and a transaction’s `created_by` and `spent_by` say what an OAuth app reads instead.
+
 ## 1.0.0-beta.25 (2026-12-11)
 
 ### API

@@ -244,7 +244,7 @@ export type AccountListResponse = {
      */
     share_percent?: string | null;
     /**
-     * `shared_with` lists the people an account of this space is shared with.
+     * `shared_with` lists the people an account of this space is shared with. Never sent to an OAuth app.
      */
     shared_with?: Array<SharedWith> | null;
     /**
@@ -262,7 +262,10 @@ export type AccountListResponse = {
     term_months?: number | null;
     type: AccountType;
     updated_at: string;
-    user_id: string;
+    /**
+     * The account's owner. Null for an OAuth app when it's another person's account.
+     */
+    user_id?: string | null;
     /**
      * The account row version (also the ETag): send it as If-Match on PATCH / DELETE to detect concurrent edits (412).
      */
@@ -418,7 +421,7 @@ export type AccountResponse = {
      */
     share_percent?: string | null;
     /**
-     * `shared_with` lists the people an account of this space is shared with.
+     * `shared_with` lists the people an account of this space is shared with. Never sent to an OAuth app.
      */
     shared_with?: Array<SharedWith> | null;
     /**
@@ -436,7 +439,10 @@ export type AccountResponse = {
     term_months?: number | null;
     type: AccountType;
     updated_at: string;
-    user_id: string;
+    /**
+     * The account's owner. Null for an OAuth app when it's another person's account.
+     */
+    user_id?: string | null;
     /**
      * The account row version (also the ETag): send it as If-Match on PATCH / DELETE to detect concurrent edits (412).
      */
@@ -620,7 +626,7 @@ export type AccountWithConvertedBalance = {
      */
     share_percent?: string | null;
     /**
-     * `shared_with` lists the people an account of this space is shared with.
+     * `shared_with` lists the people an account of this space is shared with. Never sent to an OAuth app.
      */
     shared_with?: Array<SharedWith> | null;
     /**
@@ -638,7 +644,10 @@ export type AccountWithConvertedBalance = {
     term_months?: number | null;
     type: AccountType;
     updated_at: string;
-    user_id: string;
+    /**
+     * The account's owner. Null for an OAuth app when it's another person's account.
+     */
+    user_id?: string | null;
     /**
      * The account row version (also the ETag): send it as If-Match on PATCH / DELETE to detect concurrent edits (412).
      */
@@ -1907,6 +1916,10 @@ export type DeliverySummaryEnvelope = {
 export type EndpointApp = {
     client_id: string;
     name: string;
+    /**
+     * Suspended: the app is suspended, so the endpoint gets nothing until that's lifted; what falls in between is skipped.
+     */
+    suspended: boolean;
 };
 
 export type EndpointHealth = {
@@ -2016,6 +2029,9 @@ export type ErrorResponse = {
 export type Event = {
     api_version: string;
     created: string;
+    /**
+     * The event's object (and previous_attributes on an update). An OAuth app reads it without another person's created_by, spent_by and their names, its splits' too; the person who connected it keeps their own.
+     */
     data?: {
         [key: string]: unknown;
     } | null;
@@ -2082,7 +2098,7 @@ export type GrantInfo = {
     owner_first_name_genitive?: string | null;
     owner_name: string;
     /**
-     * Everyone with access to the account, for its avatar group: the owner first, then every person with an active grant, the requester included, in the order they accepted. Never e-mails; invitations aren't people yet.
+     * Everyone with access to the account, for its avatar group: the owner first, then every person with an active grant, the requester included, in the order they accepted. Never e-mails; invitations aren't people yet. Empty for an OAuth app.
      */
     people?: Array<GrantPerson> | null;
     purpose: 'show' | 'pooled';
@@ -3073,7 +3089,10 @@ export type SharedWith = {
 export type SourceResponse = {
     account_count: number;
     created_at: string;
-    created_by: string;
+    /**
+     * The member who created the source. Null for an OAuth app when it's another member's source.
+     */
+    created_by?: string | null;
     id: string;
     is_read_only: boolean;
     kind: 'bank' | 'card' | 'broker' | 'crypto' | 'income' | 'other';
@@ -3376,6 +3395,9 @@ export type TransactionMetadataResponse = {
     isTransfer: boolean;
     merchant?: string | null;
     notes?: string | null;
+    /**
+     * `provider_data` is the bank's or provider's raw payload for the row. Not a stable contract; never sent to an OAuth app, which reads the counterparty from the public fields.
+     */
     providerData?: {
         [key: string]: unknown;
     } | null;
@@ -3463,7 +3485,7 @@ export type TransactionResponse = {
     counts_as_income?: boolean | null;
     created_at: string;
     /**
-     * The user id of the space member who added the row: a manual entry, transfer, split part, statement import, Suricate action or recurring posting. Omitted for bank, wallet and exchange imports and for rows whose author was never recorded.
+     * The user id of the space member who added the row: a manual entry, transfer, split part, statement import, Suricate action or recurring posting. Omitted for bank, wallet and exchange imports and for rows whose author was never recorded. An OAuth app gets it only when it's the person who connected it.
      */
     created_by?: string | null;
     /**
@@ -3569,7 +3591,7 @@ export type TransactionResponse = {
     service_period_to?: string | null;
     space_id: string;
     /**
-     * The user id of the participant whose own spending this row of a pooled shared account is: the share takes it whole from their part. Omitted while the share splits it.
+     * The user id of the participant whose own spending this row of a pooled shared account is: the share takes it whole from their part. Omitted while the share splits it. An OAuth app gets it only when it's the person who connected it.
      */
     spent_by?: string | null;
     /**
